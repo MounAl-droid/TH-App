@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="Talents Connect - Application d'emploi inclusive pour personnes en situation de handicap">
+    <title>Talents Connect - Mobile App Prototype</title>
+    <style>
+        :root {
+            --primary: #0052CC;
+            --primary-light: #4C9AFF;
+            --secondary: #FF6B35;
+            --success: #36B37E;
+            --bg: #F4F5F7;
+            --surface: #FFFFFF;
+            --text: #172B4D;
+            --text-secondary: #5E6C84;
+            --border: #DFE1E6;
+            --radius: 12px;
+            --spacing: 16px;
+        }
+
+        [data-theme="high-contrast"] {
+            --primary: #0000FF;
+            --bg: #FFFFFF;
+            --surface: #FFFFFF;
+            --text: #000000;
+            --border: #000000;
+        }
+
+        [data-reduced-motion="true"] * {
+            animation: none !important;
+            transition: none !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: var(--surface);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Accessibility Controls */
+        .a11y-toolbar {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 8px;
+            background: rgba(255,255,255,0.95);
+            padding: 8px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .a11y-btn {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .a11y-btn:hover, .a11y-btn:focus {
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .a11y-btn[aria-pressed="true"] {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #0747A6 100%);
+            color: white;
+            padding: 20px var(--spacing);
+            padding-top: 60px;
+            border-radius: 0 0 var(--radius) var(--radius);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 414px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: -2px;
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        /* Content Area */
+        .content {
+            padding: var(--spacing);
+            padding-bottom: 100px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .card:focus-within {
+            outline: 3px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* Match Score Badge */
+        .match-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #E3FCEF;
+            color: #006644;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .match-badge.high {
+            background: #E3FCEF;
+            color: #006644;
+        }
+
+        .match-badge.medium {
+            background: #FFFAE6;
+            color: #FF8B00;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0747A6;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:focus {
+            outline: 3px solid var(--primary-light);
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        /* AI Assistant Bubble */
+        .ai-assistant {
+            position: fixed;
+            bottom: 100px;
+            right: 16px;
+            background: var(--secondary);
+            color: white;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255,107,53,0.4);
+            border: 3px solid white;
+            z-index: 99;
+            transition: transform 0.3s;
+        }
+
+        .ai-assistant:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .ai-tooltip {
+            position: absolute;
+            right: 60px;
+            background: var(--text);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .ai-assistant:hover .ai-tooltip {
+            opacity: 1;
+        }
+
+        /* Job Card Specifics */
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .job-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .job-company {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .job-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .tag {
+            background: #F4F5F7;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .tag.accommodation {
+            background: #EAE6FF;
+            color: var(--primary);
+            border-color: var(--primary-light);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 4px;
+            transition: width 1s ease-out;
+            width: 0%;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px; /* Prevents zoom on iOS */
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,82,204,0.1);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            max-width: 100%;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 24px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            max-width: 80%;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .message.ai {
+            background: white;
+            border: 1px solid var(--border);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .quick-action {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action:hover {
+            border-color: var(--primary);
+            background: #F4F5F7;
+        }
+
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        /* Hide scrollbar but keep functionality */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* Responsive text sizes based on user preference */
+        html {
+            font-size: 16px;
+        }
+
+        [data-font-size="large"] html {
+            font-size: 18px;
+        }
+
+        [data-font-size="xlarge"] html {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Accessibility Toolbar -->
+    <div class="a11y-toolbar" role="toolbar" aria-label="Options d'accessibilité">
+        <button class="a11y-btn" id="contrastToggle" aria-label="Contraste élevé" aria-pressed="false" title="Contraste élevé">
+            🌓
+        </button>
+        <button class="a11y-btn" id="fontToggle" aria-label="Taille de police" aria-pressed="false" title="Grande police">
+            🔤
+        </button>
+        <button class="a11y-btn" id="motionToggle" aria-label="Réduire les animations" aria-pressed="false" title="Réduire animations">
+            ✋
+        </button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1 id="pageTitle">Bonjour Sarah 👋</h1>
+        <p id="pageSubtitle">Votre carrière accessible commence ici</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content">
+        
+        <!-- HOME SCREEN -->
+        <section id="homeScreen" class="screen active" role="tabpanel" aria-label="Accueil">
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Complétion du profil</span>
+                    <span id="progressText">75%</span>
+                </div>
+                <div class="progress-bar" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-fill" style="width: 75%"></div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action" tabindex="0" role="button" aria-label="Rechercher un emploi">
+                    <div class="quick-action-icon">🔍</div>
+                    <div>Rechercher</div>
+                </div>
+                <div class="quick-action" tabindex="0" role="button" aria-label="Mettre à jour mon CV">
+                    <div class="quick-action-icon">📄</div>
+                    <div>Mon CV</div>
+                </div>
+                <div class="quick-action" tabindex="0" role="button" aria-label="Voir les événements">
+                    <div class="quick-action-icon">📅</div>
+                    <div>Événements</div>
+                </div>
+                <div class="quick-action" tabindex="0" role="button" aria-label="Communauté">
+                    <div class="quick-action-icon">👥</div>
+                    <div>Communauté</div>
+                </div>
+            </div>
+
+            <h2 style="margin: 24px 0 16px; font-size: 1.25rem;">Match du jour 🤖</h2>
+            
+            <article class="card" tabindex="0" role="article" aria-label="Offre d'emploi Développeur Web Full Stack">
+                <div class="job-header">
+                    <div>
+                        <h3 class="job-title">Développeur Web Full Stack</h3>
+                        <p class="job-company">TechInclusive Paris • CDI</p>
+                    </div>
+                    <span class="match-badge high">94% Match</span>
+                </div>
+                
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px;">
+                    Nous recherchons un développeur passionné. Télétravail flexible et aménagements de poste possibles.
+                </p>
+
+                <div class="job-tags">
+                    <span class="tag">React</span>
+                    <span class="tag">Node.js</span>
+                    <span class="tag accommodation">♿ Télétravail 3j/semaine</span>
+                    <span class="tag accommodation">⏰ Horaires flexibles</span>
+                </div>
+
+                <button class="btn btn-primary" aria-label="Postuler à Développeur Web Full Stack">
+                    Voir l'offre détaillée
+                </button>
+            </article>
+
+            <div class="card" style="background: #EAE6FF; border-color: var(--primary-light);">
+                <h3 style="margin-bottom: 8px; color: var(--primary);">💡 Conseil de Marie</h3>
+                <p style="font-size: 0.9rem; color: var(--text);">
+                    Votre profil correspond à 12 nouvelles offres cette semaine. Pensez à activer les alertes pour ne rien manquer !
+                </p>
+                <button class="btn btn-secondary" style="margin-top: 12px;">
+                    Activer les alertes
+                </button>
+            </div>
+        </section>
+
+        <!-- JOBS SCREEN -->
+        <section id="jobsScreen" class="screen" role="tabpanel" aria-label="Offres d'emploi">
+            <div class="form-group">
+                <label class="form-label" for="jobSearch">Rechercher un poste</label>
+                <input type="search" id="jobSearch" class="form-input" placeholder="Ex: Développeur, Marketing..." aria-label="Recherche d'emploi">
+            </div>
+
+            <div style="display: flex; gap: 8px; overflow-x: auto; margin-bottom: 20px;" role="list" aria-label="Filtres rapides">
+                <button class="tag" style="cursor: pointer; background: var(--primary); color: white;">Tous</button>
+                <button class="tag" style="cursor: pointer;">Télétravail</button>
+                <button class="tag" style="cursor: pointer;">CDI</button>
+                <button class="tag" style="cursor: pointer;">Handi-friendly</button>
+            </div>
+
+            <div class="card">
+                <div class="job-header">
+                    <div>
+                        <h3 class="job-title">Chargé(e) de Communication</h3>
+                        <p class="job-company">HandiMedia • CDD 12 mois</p>
+                    </div>
+                    <span class="match-badge medium">82% Match</span>
+                </div>
+                <div class="job-tags">
+                    <span class="tag accommodation">🗓️ Temps partiel possible</span>
+                    <span class="tag accommodation">🏠 Remote friendly</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="job-header">
+                    <div>
+                        <h3 class="job-title">Data Analyst</h3>
+                        <p class="job-company">InclusiveData • CDI</p>
+                    </div>
+                    <span class="match-badge high">91% Match</span>
+                </div>
+                <div class="job-tags">
+                    <span class="tag accommodation">🤝 Accompagnement handicap</span>
+                    <span class="tag accommodation">🚗 Transport accessible</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- MESSAGES SCREEN -->
+        <section id="messagesScreen" class="screen" role="tabpanel" aria-label="Messages">
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">Messages récents</h3>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg); border-radius: 8px;">
+                        <div style="width: 48px; height: 48px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">TM</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">Thomas Martin - TechInclusive</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Votre candidature nous intéresse...</div>
+                        </div>
+                        <span style="background: var(--secondary); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem;">1</span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg); border-radius: 8px;">
+                        <div style="width: 48px; height: 48px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">AI</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">Assistant Talents</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">J'ai trouvé 3 offres pour vous !</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROFILE SCREEN -->
+        <section id="profileScreen" class="screen" role="tabpanel" aria-label="Profil">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                    👤
+                </div>
+                <h2 style="margin-bottom: 4px;">Sarah Bernard</h2>
+                <p style="color: var(--text-secondary);">Développeuse Web • Recherche active</p>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">Mon profil accessibilité</h3>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg); border-radius: 8px;">
+                        <span>🎯 Type de handicap</span>
+                        <span style="font-weight: 600;">TDAH</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg); border-radius: 8px;">
+                        <span>🏠 Préférence</span>
+                        <span style="font-weight: 600;">Télétravail partiel</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg); border-radius: 8px;">
+                        <span>⏰ Aménagements</span>
+                        <span style="font-weight: 600;">Horaires flexibles</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary">Modifier mes préférences</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">Documents</h3>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="btn btn-secondary" style="justify-content: flex-start; text-align: left;">
+                        📄 CV_Sarah_Bernard_2024.pdf <span style="margin-left: auto; color: var(--success);">✓</span>
+                    </button>
+                    <button class="btn btn-secondary" style="justify-content: flex-start; text-align: left;">
+                        📝 Lettre_de_motivation.docx <span style="margin-left: auto; color: var(--success);">✓</span>
+                    </button>
+                    <button class="btn btn-secondary" style="justify-content: flex-start; text-align: left;">
+                        📋 RQTH_2024.pdf <span style="margin-left: auto; color: var(--text-secondary);">Privé</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- AI Assistant Floating Button -->
+    <button class="ai-assistant" onclick="openChat()" aria-label="Ouvrir l'assistant virtuel Marie">
+        🤖
+        <span class="ai-tooltip">Besoin d'aide ?</span>
+    </button>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="modal" role="dialog" aria-labelledby="chatTitle" aria-modal="true">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h2 id="chatTitle" style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.5rem;">🤖</span>
+                    <div>
+                        <div>Marie, votre assistante</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: normal;">IA spécialisée emploi & handicap</div>
+                    </div>
+                </h2>
+                <button onclick="closeChat()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;" aria-label="Fermer le chat">✕</button>
+            </div>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-atomic="false">
+                    <div class="message ai">
+                        Bonjour Sarah ! 👋 Je suis Marie. Je peux vous aider à :<br><br>
+                        • Trouver des offres adaptées<br>
+                        • Préparer vos entretiens<br>
+                        • Rédiger vos candidatures<br>
+                        • Conseiller sur vos droits<br><br>
+                        Que souhaitez-vous faire aujourd'hui ?
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" class="form-input" placeholder="Écrivez votre message..." style="flex: 1;" id="chatInput" aria-label="Message">
+                    <button class="btn btn-primary" style="width: auto; padding: 12px 20px;" onclick="sendMessage()">Envoyer</button>
+                </div>
+                
+                <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="tag" style="cursor: pointer; background: var(--primary-light); color: white;" onclick="quickReply('Aidez-moi à préparer mon entretien')">Préparer un entretien</button>
+                    <button class="tag" style="cursor: pointer; background: var(--primary-light); color: white;" onclick="quickReply('Analysez mon CV')">Analyser mon CV</button>
+                    <button class="tag" style="cursor: pointer; background: var(--primary-light); color: white;" onclick="quickReply('Quels sont mes droits ?')">Mes droits</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="nav-bar" role="tablist" aria-label="Navigation principale">
+        <button class="nav-item active" onclick="switchTab('home')" role="tab" aria-selected="true" aria-controls="homeScreen" id="tab-home">
+            <span class="nav-icon" aria-hidden="true">🏠</span>
+            <span>Accueil</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('jobs')" role="tab" aria-selected="false" aria-controls="jobsScreen" id="tab-jobs">
+            <span class="nav-icon" aria-hidden="true">💼</span>
+            <span>Emplois</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('messages')" role="tab" aria-selected="false" aria-controls="messagesScreen" id="tab-messages">
+            <span class="nav-icon" aria-hidden="true">💬</span>
+            <span>Messages</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('profile')" role="tab" aria-selected="false" aria-controls="profileScreen" id="tab-profile">
+            <span class="nav-icon" aria-hidden="true">👤</span>
+            <span>Profil</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    // Accessibility Controls
+    const contrastToggle = document.getElementById('contrastToggle');
+    const fontToggle = document.getElementById('fontToggle');
+    const motionToggle = document.getElementById('motionToggle');
+    const html = document.documentElement;
+
+    let fontSizeLevel = 0; // 0: normal, 1: large, 2: xlarge
+
+    contrastToggle.addEventListener('click', () => {
+        const isPressed = contrastToggle.getAttribute('aria-pressed') === 'true';
+        contrastToggle.setAttribute('aria-pressed', !isPressed);
+        document.body.setAttribute('data-theme', isPressed ? '' : 'high-contrast');
+    });
+
+    fontToggle.addEventListener('click', () => {
+        fontSizeLevel = (fontSizeLevel + 1) % 3;
+        const sizes = ['', 'large', 'xlarge'];
+        html.setAttribute('data-font-size', sizes[fontSizeLevel]);
+        fontToggle.setAttribute('aria-pressed', fontSizeLevel > 0);
+    });
+
+    motionToggle.addEventListener('click', () => {
+        const isPressed = motionToggle.getAttribute('aria-pressed') === 'true';
+        motionToggle.setAttribute('aria-pressed', !isPressed);
+        document.body.setAttribute('data-reduced-motion', !isPressed);
+    });
+
+    // Navigation
+    function switchTab(tabName) {
+        // Hide all screens
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.classList.remove('active');
+        });
+        
+        // Show selected screen
+        document.getElementById(tabName + 'Screen').classList.add('active');
+        
+        // Update nav buttons
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.classList.remove('active');
+            btn.setAttribute('aria-selected', 'false');
+        });
+        
+        const activeBtn = document.getElementById('tab-' + tabName);
+        activeBtn.classList.add('active');
+        activeBtn.setAttribute('aria-selected', 'true');
+        
+        // Update header text
+        const titles = {
+            'home': 'Bonjour Sarah 👋',
+            'jobs': 'Offres d\'emploi',
+            'messages': 'Messages',
+            'profile': 'Mon Profil'
+        };
+        const subtitles = {
+            'home': 'Votre carrière accessible commence ici',
+            'jobs': 'Trouvez le poste qui vous correspond',
+            'messages': 'Vos conversations avec les recruteurs',
+            'profile': 'Gérez vos informations et préférences'
+        };
+        
+        document.getElementById('pageTitle').textContent = titles[tabName];
+        document.getElementById('pageSubtitle').textContent = subtitles[tabName];
+    }
+
+    // Chat functionality
+    function openChat() {
+        document.getElementById('chatModal').classList.add('active');
+        document.getElementById('chatInput').focus();
+    }
+
+    function closeChat() {
+        document.getElementById('chatModal').classList.remove('active');
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        if (!message) return;
+        
+        addMessage(message, 'user');
+        input.value = '';
+        
+        // Simulate AI response
+        setTimeout(() => {
+            const responses = [
+                "J'ai analysé votre profil. Basé sur vos compétences en développement web et votre besoin de flexibilité, je vous recommande de postuler chez TechInclusive. Souhaitez-vous que je prépare une candidature personnalisée ?",
+                "Excellente question ! Pour votre entretien demain, je vous suggère de demander dès le début les aménagements possibles. Voici une formulation professionnelle : 'Pourrais-je bénéficier d'un temps de pause supplémentaire pendant l'échange ?'",
+                "Votre CV est bien structuré ! Je suggère d'ajouter une section 'Compétences transférables' pour valoriser votre parcours atypique. Souhaitez-vous que je vous propose une formulation ?"
+            ];
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            addMessage(randomResponse, 'ai');
+        }, 1000);
+    }
+
+    function quickReply(text) {
+        document.getElementById('chatInput').value = text;
+        sendMessage();
+    }
+
+    function addMessage(text, sender) {
+        const container = document.getElementById('chatMessages');
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender}`;
+        msgDiv.textContent = text;
+        container.appendChild(msgDiv);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // Handle Enter key in chat
+    document.getElementById('chatInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+
+    // Close modal on outside click
+    document.getElementById('chatModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeChat();
+        }
+    });
+
+    // Keyboard navigation enhancement
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeChat();
+        }
+    });
+
+    // Simulate progress animation on load
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.querySelector('.progress-fill').style.width = '75%';
+        }, 500);
+    });
+</script>
+
+</body>
+</html>
